@@ -18,6 +18,7 @@ router.post(
   async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
+
     const { name, species, breed, age, notes } = req.body;
     const result = await query(
       'INSERT INTO pets (user_id, name, species, breed, age, notes) VALUES (?,?,?,?,?,?)',
@@ -35,9 +36,10 @@ router.put(
     const petId = req.params.id;
     const rows = await query('SELECT * FROM pets WHERE id=? AND user_id=?', [petId, req.user.id]);
     if (!rows.length) return res.status(404).json({ error: 'Not found' });
+
     const { name, species, breed, age, notes } = req.body;
     await query(
-      'UPDATE pets SET name=COALESCE(?, name), species=COALESCE(?, species), breed=COALESCE(?, breed), age=COALESCE(?, age), notes=COALESCE(?, notes) WHERE id=?',
+      'UPDATE pets SET name=COALESCE(?,name), species=COALESCE(?,species), breed=COALESCE(?,breed), age=COALESCE(?,age), notes=COALESCE(?,notes) WHERE id=?',
       [name ?? null, species ?? null, breed ?? null, age ?? null, notes ?? null, petId]
     );
     const pet = await query('SELECT * FROM pets WHERE id=?', [petId]);
@@ -52,6 +54,3 @@ router.delete('/:id', async (req, res) => {
 });
 
 export default router;
-
-
-

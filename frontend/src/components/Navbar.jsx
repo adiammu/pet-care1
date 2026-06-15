@@ -36,6 +36,7 @@ export default function Navbar() {
               <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible group-hover:translate-y-1 transform transition-all duration-200 z-50">
                 <div className="py-2">
                   <Link to="/services" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">All Services</Link>
+                  <Link to="/pets" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">My Pets</Link>
                   <Link to="/book" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Book Appointment</Link>
                   <Link to="/history" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Booking History</Link>
                   <Link to="/bills" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">Bills & Payments</Link>
@@ -58,6 +59,11 @@ export default function Navbar() {
             {token ? (
               <div className="flex items-center gap-3">
                 <span className="text-sm text-gray-300">Hi {user?.full_name?.split(' ')[0]}</span>
+                {user?.role === 'admin' && (
+                  <Link to="/admin" className="text-sm text-brand-300 hover:text-brand-200 transition-colors">
+                    Admin
+                  </Link>
+                )}
                 <Button onClick={logout} variant="outline" className="border-gray-600 text-white hover:bg-gray-800">
                   Logout
                 </Button>
@@ -93,6 +99,7 @@ export default function Navbar() {
               <Link to="/" className="hover:text-brand-300 transition-colors py-2">HOME</Link>
               <Link to="/about" className="hover:text-brand-300 transition-colors py-2">ABOUT US</Link>
               <Link to="/services" className="hover:text-brand-300 transition-colors py-2">SERVICES</Link>
+              <Link to="/pets" className="hover:text-brand-300 transition-colors py-2">MY PETS</Link>
               <Link to="/book" className="hover:text-brand-300 transition-colors py-2">BOOK APPOINTMENT</Link>
               <Link to="/history" className="hover:text-brand-300 transition-colors py-2">BOOKING HISTORY</Link>
               <Link to="/bills" className="hover:text-brand-300 transition-colors py-2">BILLS & PAYMENTS</Link>
@@ -102,6 +109,11 @@ export default function Navbar() {
                 {token ? (
                   <div className="flex flex-col gap-2">
                     <span className="text-sm text-gray-300">Hi {user?.full_name?.split(' ')[0]}</span>
+                    {user?.role === 'admin' && (
+                      <Link to="/admin" className="text-sm text-brand-300 hover:text-brand-200 transition-colors text-center py-2">
+                        Admin Dashboard
+                      </Link>
+                    )}
                     <Button onClick={logout} variant="outline" className="border-gray-600 text-white hover:bg-gray-800">
                       Logout
                     </Button>

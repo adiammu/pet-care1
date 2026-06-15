@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../lib/api';
 import { Card, CardBody } from '../components/Card';
 import Input from '../components/Input';
@@ -52,10 +53,27 @@ export default function Book() {
           <form onSubmit={book} className="space-y-5">
             <label className="block space-y-1">
               <span className="label">Pet</span>
-              <select value={petId} onChange={(e)=>setPetId(e.target.value)} className="input">
-                <option value="">Select Pet</option>
-                {pets.map(p => <option key={p.id} value={p.id}>{p.name} ({p.species})</option>)}
-              </select>
+              {pets.length === 0 ? (
+                <div className="p-4 border-2 border-dashed border-gray-300 rounded-lg text-center">
+                  <div className="text-4xl mb-2">🐾</div>
+                  <p className="text-gray-600 mb-3">No pets found. Add your first pet to book appointments!</p>
+                  <Link to="/pets" className="btn bg-brand-600 hover:bg-brand-700 text-white">
+                    Add Your First Pet
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <select value={petId} onChange={(e)=>setPetId(e.target.value)} className="input">
+                    <option value="">Select Pet</option>
+                    {pets.map(p => <option key={p.id} value={p.id}>{p.name} ({p.species})</option>)}
+                  </select>
+                  <div className="text-right">
+                    <Link to="/pets" className="text-sm text-brand-600 hover:text-brand-700">
+                      Manage Pets →
+                    </Link>
+                  </div>
+                </div>
+              )}
             </label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <Input type="datetime-local" label="Start" value={startAt} onChange={(e)=>setStartAt(e.target.value)} />

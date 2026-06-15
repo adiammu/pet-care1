@@ -102,9 +102,11 @@ export default function Services() {
                   Professional Service
                 </div>
               </div>
-              <Button className="w-full bg-brand-600 hover:bg-brand-700 text-white py-3">
-                Book This Service
-              </Button>
+              <Link to="/book" className="block">
+                <Button className="w-full bg-brand-600 hover:bg-brand-700 text-white py-3">
+                  Book This Service
+                </Button>
+              </Link>
             </CardBody>
           </Card>
         ))}
@@ -117,9 +119,11 @@ export default function Services() {
           Choose from our comprehensive range of pet care services. Our professional team is ready to provide the best care for your beloved pets.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Button className="bg-brand-600 hover:bg-brand-700 text-white px-8 py-3">
-            Book Appointment
-          </Button>
+          <Link to="/book">
+            <Button className="bg-brand-600 hover:bg-brand-700 text-white px-8 py-3">
+              Book Appointment
+            </Button>
+          </Link>
           <Button variant="outline" className="px-8 py-3">
             Contact Us
           </Button>

@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import api from '../lib/api';
 import { Card, CardBody } from '../components/Card';
 import Button from '../components/Button';
+import { useAuth } from '../auth/AuthContext';
 
 export default function Homepage() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { token } = useAuth();
 
   useEffect(() => {
     (async () => {
@@ -49,8 +51,8 @@ export default function Homepage() {
             <Link to="/services" className="btn btn-outline border-white text-white hover:bg-white hover:text-gray-900 px-8 py-3 text-lg transform hover:scale-105 transition-all duration-300">
               View Our Services
             </Link>
-            <Link to="/register" className="btn bg-orange-600 hover:bg-orange-700 text-white px-8 py-3 text-lg transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl">
-              Get Started
+            <Link to={token ? "/services" : "/register"} className="btn bg-orange-600 hover:bg-orange-700 text-white px-8 py-3 text-lg transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl">
+              {token ? "View Services" : "Get Started"}
             </Link>
           </div>
         </div>
@@ -206,8 +208,8 @@ export default function Homepage() {
               />
             </div>
             <div className="mt-8">
-              <Link to="/register" className="btn bg-white text-brand-600 hover:bg-gray-100 px-8 py-3">
-                Meet Our Team
+              <Link to={token ? "/services" : "/register"} className="btn bg-white text-brand-600 hover:bg-gray-100 px-8 py-3">
+                {token ? "Book Services" : "Meet Our Team"}
               </Link>
             </div>
           </div>

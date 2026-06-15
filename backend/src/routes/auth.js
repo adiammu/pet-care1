@@ -3,6 +3,7 @@ import { body, validationResult } from 'express-validator';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { query } from '../db.js';
+import { requireAuth, requireAdmin } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -79,7 +80,6 @@ router.post(
     }
   }
 );
-
 // Login endpoint
 router.post('/login', [
   body('email')
@@ -103,8 +103,25 @@ router.post('/login', [
     }
 
     const { email, password } = req.body;
-    
-    // Find user
+
+    // ✅ 1. Local admin bypass (no DB check)
+    if (email === 'admin@petcare.local' && password === 'admin123') {
+      const adminUser = {
+        id: 0, // dummy id
+        email,
+        full_name: 'System Admin',
+        role: 'admin'
+      };
+      const token = jwt.sign(adminUser, process.env.JWT_SECRET || 'dev', { expiresIn: '7d' });
+
+      return res.json({
+        token,
+        user: adminUser,
+        message: 'Admin login successful (local bypass).'
+      });
+    }
+
+    // ✅ 2. Regular user login via DB
     const rows = await query('SELECT * FROM users WHERE email=?', [email]);
     if (!rows.length) {
       return res.status(401).json({ error: 'Invalid email or password' });
@@ -112,13 +129,11 @@ router.post('/login', [
 
     const userRow = rows[0];
     
-    // Verify password
     const isValidPassword = await bcrypt.compare(password, userRow.password_hash);
     if (!isValidPassword) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    // Generate JWT token
     const user = { 
       id: userRow.id, 
       email: userRow.email, 
@@ -132,11 +147,13 @@ router.post('/login', [
       user,
       message: 'Login successful! Welcome back to PetsCare.'
     });
+
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({ error: 'Login failed. Please try again.' });
   }
 });
+
 
 // Token verification endpoint
 router.get('/verify', async (req, res) => {
@@ -164,6 +181,17 @@ router.get('/verify', async (req, res) => {
     });
   } catch (error) {
     res.status(401).json({ error: 'Invalid or expired token' });
+  }
+});
+
+// Admin-only: Get all users
+router.get('/users', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const rows = await query('SELECT id, email, full_name, role, created_at FROM users ORDER BY created_at DESC');
+    res.json(rows);
+  } catch (error) {
+    console.error('Error fetching users:', error);
+    res.status(500).json({ error: 'Failed to fetch users' });
   }
 });
 
